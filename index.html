@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ResumeLift helps you tailor a resume to a specific job opening." />
+  <title>ResumeLift — Tailor your resume with confidence</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" data-action="home" aria-label="ResumeLift home">
+        <span class="brand-mark">R</span><span>Resume<span class="brand-accent">Lift</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="privacy-chip"><span class="dot"></span> Private by design</span>
+        <button class="text-button" data-action="reset">Start over</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="landing" class="screen active">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="spark">✦</span> Resume optimization, without the guesswork</div>
+            <h1>Make your next<br><em>move count.</em></h1>
+            <p class="hero-lede">Turn a good resume into a focused, job-ready story. ResumeLift helps you spot gaps, sharpen your impact, and apply with confidence.</p>
+            <div class="hero-actions">
+              <button class="button button-primary button-large" data-action="start">Optimize my resume <span>→</span></button>
+              <button class="button button-quiet" data-action="sample">Try with a sample <span>↗</span></button>
+            </div>
+            <div class="trust-row"><span>✓ No account required</span><span>✓ Your data stays in this browser</span></div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="orb orb-one"></div><div class="orb orb-two"></div>
+            <div class="resume-card">
+              <div class="resume-top"><span class="mini-avatar"></span><span class="mini-lines"><i></i><i></i></span><span class="match-badge">92% match</span></div>
+              <div class="preview-rule"></div><div class="preview-title">Product Designer</div>
+              <div class="preview-line wide"></div><div class="preview-line"></div>
+              <div class="preview-section"></div><div class="preview-line wide"></div><div class="preview-line"></div><div class="preview-line short"></div>
+              <div class="preview-section"></div><div class="preview-tags"><i>Figma</i><i>Research</i><i>Strategy</i></div>
+            </div>
+            <div class="floating-note note-top"><span>✦</span> Clearer impact</div>
+            <div class="floating-note note-bottom"><span>✓</span> ATS-ready</div>
+          </div>
+        </div>
+        <div class="benefits">
+          <div><span class="benefit-icon">◎</span><div><strong>See your fit</strong><p>A practical match overview, not a mystery score.</p></div></div>
+          <div><span class="benefit-icon">↗</span><div><strong>Say it stronger</strong><p>Rewrite your experience without inventing a thing.</p></div></div>
+          <div><span class="benefit-icon">▣</span><div><strong>Leave with a PDF</strong><p>A clean, polished resume ready to send.</p></div></div>
+        </div>
+      </section>
+
+      <section id="workspace" class="screen">
+        <div class="workflow-head">
+          <div><p class="eyebrow">YOUR WORKSPACE</p><h2>Let’s tailor your resume.</h2><p class="muted">Start with the details that matter for this application.</p></div>
+          <div class="stepper" aria-label="Application progress">
+            <div class="step active" data-step="1"><span>1</span><b>Resume</b></div><i></i><div class="step" data-step="2"><span>2</span><b>Job details</b></div><i></i><div class="step" data-step="3"><span>3</span><b>Review</b></div><i></i><div class="step" data-step="4"><span>4</span><b>Download</b></div>
+          </div>
+        </div>
+        <div id="input-panel" class="workspace-grid">
+          <article class="card input-card">
+            <div class="card-heading"><div><span class="section-number">01</span><h3>Your resume</h3></div><span class="format-label">PDF or DOCX</span></div>
+            <p class="card-intro">Upload your file or paste the text below. Your resume stays private in this browser.</p>
+            <label class="upload-zone" for="resume-file"><span class="upload-icon">↑</span><strong>Drop your resume here</strong><span>or <u>browse files</u></span><small>PDF, DOCX up to 10 MB</small></label>
+            <input id="resume-file" type="file" accept=".pdf,.docx,.txt" hidden />
+            <div id="file-status" class="file-status" hidden></div>
+            <div class="divider"><span>or paste resume text</span></div>
+            <textarea id="resume-text" class="large-textarea" placeholder="Paste your resume content here..."></textarea>
+            <div class="privacy-note"><span>♧</span><span><strong>Private & secure</strong><br>Nothing is uploaded to a server. Clear your data anytime.</span><button class="icon-button" data-action="clear-resume" aria-label="Clear resume">×</button></div>
+          </article>
+          <article class="card input-card">
+            <div class="card-heading"><div><span class="section-number">02</span><h3>Job description</h3></div><button class="sample-link" data-action="sample-job">Use sample</button></div>
+            <p class="card-intro">Paste the complete job posting for the most useful recommendations.</p>
+            <textarea id="job-text" class="job-textarea" placeholder="Paste the job description here..."></textarea>
+            <div class="optional-details"><button class="disclosure" data-action="toggle-details" aria-expanded="false">+ Add optional role details <span>⌄</span></button><div id="details-fields" hidden><div class="field-grid"><label>Target title<input id="target-title" placeholder="e.g. Product Designer"></label><label>Company<input id="target-company" placeholder="e.g. Acme Inc."></label><label>Industry<input id="target-industry" placeholder="e.g. SaaS"></label><label>Seniority<select id="target-level"><option value="">Select level</option><option>Entry level</option><option>Mid-level</option><option>Senior</option><option>Lead / Manager</option></select></label></div></div></div>
+            <div class="tip-box"><span>✦</span><span><strong>Tip for a better match</strong><br>Include responsibilities, requirements, and preferred qualifications.</span></div>
+          </article>
+        </div>
+        <div class="action-row"><span class="validation-message" id="input-validation"></span><button id="analyze-button" class="button button-primary" data-action="analyze">Analyze resume <span>→</span></button></div>
+      </section>
+
+      <section id="analysis" class="screen">
+        <div class="page-head"><div><p class="eyebrow">REVIEW ANALYSIS</p><h2>Here’s how you line up.</h2><p class="muted">An estimate to help you focus your effort — not a guarantee of an interview.</p></div><button class="button button-secondary" data-action="back-input">← Edit inputs</button></div>
+        <div class="analysis-layout">
+          <article class="card score-card"><div class="score-ring"><strong id="score-value">78</strong><span>/ 100</span></div><div><p class="eyebrow">OVERALL MATCH</p><h3 id="score-label">Strong foundation</h3><p class="muted">Your experience is relevant. A few focused changes can make the fit clearer.</p></div><div class="score-foot"><span>Compared to this job description</span><span id="score-keyword-count">8 keywords found</span></div></article>
+          <article class="card breakdown-card"><div class="card-heading"><h3>Match breakdown</h3><span class="muted">6 signals</span></div><div id="breakdown-list"></div></article>
+        </div>
+        <div class="analysis-evidence-grid">
+          <article class="card evidence-card"><div class="card-heading"><h3>Resume analysis</h3><span class="status-label" id="resume-quality">Scanned</span></div><div id="resume-audit" class="audit-list"></div></article>
+          <article class="card evidence-card"><div class="card-heading"><h3>Job description analysis</h3><span class="status-label" id="jd-quality">Scanned</span></div><div id="jd-audit" class="audit-list"></div></article>
+        </div>
+        <div class="analysis-columns">
+          <article class="card"><div class="card-heading"><h3>Keyword match</h3><span class="muted">Prioritized</span></div><p class="card-intro">Matched terms are supported by your resume. Missing terms are suggestions only — add them only if they are true.</p><div id="keyword-list" class="keyword-list"></div><div id="keyword-suggestions" class="keyword-suggestions"></div><div class="inline-note"><span>i</span> Never add a keyword that does not reflect your real experience.</div></article>
+          <article class="card"><div class="card-heading"><h3>Recommended next steps</h3><span class="muted">For this role</span></div><div id="recommendation-list" class="recommendations"></div></article>
+        </div>
+        <div class="action-row"><span class="muted small">You’ll review every suggested change before it’s applied.</span><button class="button button-primary" data-action="tailor">Start tailoring <span>→</span></button></div>
+      </section>
+
+      <section id="tailor" class="screen">
+        <div class="page-head"><div><p class="eyebrow">TAILOR & REVIEW</p><h2>Make your story sharper.</h2><p class="muted">Review each suggestion. Nothing changes until you approve it.</p></div><div class="review-count"><span id="approved-count">0</span> of <span id="change-count">3</span> approved</div></div>
+        <div class="tailor-layout">
+          <div class="change-list" id="change-list"></div>
+          <aside class="card style-panel"><p class="eyebrow">AI REWRITE ASSISTANT</p><h3>Choose your voice</h3><p class="muted small">Generate grounded suggestions from your resume and this job description.</p><div class="style-options"><button class="style-option active" data-style="Concise"><strong>Concise</strong><span>Clear & direct</span></button><button class="style-option" data-style="Achievement-focused"><strong>Achievement-focused</strong><span>Lead with impact</span></button><button class="style-option" data-style="Leadership-oriented"><strong>Leadership-oriented</strong><span>Show ownership</span></button></div><button class="button button-secondary full-width" data-action="generate-rewrites">↻ Generate AI suggestions</button><div class="ai-status" id="ai-status"><span>●</span> Demo AI engine ready</div><div class="guardrail"><span>✓</span><p><strong>Accuracy guardrail</strong><br>Suggestions use only your resume and JD. They never create employers, dates, skills, or metrics.</p></div></aside>
+        </div>
+        <div class="action-row"><button class="button button-secondary" data-action="back-analysis">← Back to analysis</button><button class="button button-primary" data-action="preview">Preview tailored resume <span>→</span></button></div>
+      </section>
+
+      <section id="final" class="screen">
+        <div class="page-head"><div><p class="eyebrow">FINAL RESUME</p><h2>Ready for a confident send.</h2><p class="muted">Review the final copy one last time, then download your tailored PDF.</p></div><span class="ready-pill">✓ Changes reviewed</span></div>
+        <div class="final-layout">
+          <div class="paper-wrap"><div id="resume-preview" class="resume-paper"></div></div>
+          <aside class="card export-panel"><div class="export-icon">↓</div><h3>Export your resume</h3><p class="muted">A simple, ATS-friendly layout with clean typography and consistent spacing.</p><label class="check-row"><input type="checkbox" checked id="confirm-details"><span>I’ve reviewed my contact details and experience.</span></label><button class="button button-primary full-width" data-action="download-pdf">Download tailored PDF <span>↓</span></button><button class="button button-secondary full-width" data-action="edit-final">Edit approved content</button><div class="export-note">Your PDF includes only approved resume content — never scores, notes, or suggestions.</div></aside>
+        </div>
+        <div class="final-footer"><span>ResumeLift is a writing assistant, not a hiring guarantee. Always review your resume before applying.</span><button class="text-button" data-action="reset">Create another version</button></div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>© 2025 ResumeLift</span><span>Built for thoughtful applications</span></footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

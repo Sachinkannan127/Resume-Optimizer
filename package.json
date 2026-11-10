@@ -1,0 +1,35 @@
+{
+  "name": "resumelift",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ResumeLift - AI resume optimizer and ATS checker",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "@supabase/ssr": "latest",
+    "@supabase/supabase-js": "latest",
+    "docx": "latest",
+    "mammoth": "latest",
+    "next": "latest",
+    "pdf-lib": "latest",
+    "pdf-parse": "^1.1.1",
+    "react": "latest",
+    "react-dom": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/pdf-parse": "^1.1.4",
+    "tailwindcss": "latest",
+    "typescript": "latest"
+  }
+}
