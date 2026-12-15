@@ -1,13 +1,66 @@
-import type { Resume, Analysis } from "./schemas";
-const STOP = new Set("the and for with from that this are you your our into will have has to of in a an on be is as or by at".split(" "));
-export function words(text: string) { return [...new Set(text.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}/g) ?? [])].filter(w => !STOP.has(w)); }
-export function resumeToText(resume: Resume) { return JSON.stringify(resume); }
-export function deterministicAnalysis(resume: Resume, jobText: string): Analysis & { score: number; breakdown: Record<string, number> } {
-  const source = resumeToText(resume).toLowerCase(), jobWords = words(jobText).filter(w => w.length > 3).slice(0, 40);
-  const keywords = jobWords.map(keyword => ({ keyword, present: source.includes(keyword), where: source.includes(keyword) ? "Resume content" : "Add only where supported by your experience" }));
-  const keywordMatch = Math.round((keywords.filter(k => k.present).length / Math.max(1, keywords.length)) * 100), bullets = resume.experience.flatMap(e => e.bullets);
-  const weakBullets = bullets.filter(b => !/\d/.test(b) || /^(was|were|helped|worked|responsible)/i.test(b)).slice(0, 8).map(b => ({ bullet: b, reason: !/\d/.test(b) ? "No measurable outcome" : "Vague or passive opening", suggestion: "Add the result, scope, or measurable outcome if you have it." }));
-  const formattingWarnings = [resume.experience.length === 0 ? "No experience section was detected." : "", resume.skills.length < 3 ? "Add a focused skills section." : "", bullets.length > 35 ? "Resume may be longer than two pages." : ""].filter(Boolean);
-  const breakdown = { keywordMatch, skillsMatch: Math.min(100, resume.skills.filter(skill => source.includes(skill.toLowerCase())).length * 20 + 40), experienceRelevance: Math.min(100, 55 + resume.experience.length * 10), formatting: formattingWarnings.length ? 70 : 92, readability: resume.summary.length > 60 && bullets.length > 0 ? 88 : 62 };
-  return { score: Math.round(Object.values(breakdown).reduce((a, b) => a + b, 0) / 5), breakdown, keywords, formattingWarnings, weakBullets, relevanceNotes: ["Deterministic checks are combined with server-side AI relevance notes."] };
+import type { Analysis, JobRequirement, Resume } from "./schemas";
+
+export function resumeToText(resume: Resume) {
+  return [
+    resume.contact.name, resume.contact.email, resume.contact.phone, ...resume.contact.links,
+    resume.summary,
+    ...resume.experience.flatMap(item => [item.title, item.employer, item.dates, ...item.bullets]),
+    ...resume.education.flatMap(item => [item.school, item.degree, item.dates]),
+    ...resume.skills,
+    ...resume.projects.flatMap(item => [item.name, item.description]),
+    ...resume.certifications,
+  ].filter(Boolean).join(" ");
+}
+
+function normalize(value: string) {
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+#]+/g, " ").trim().replace(/\s+/g, " ");
+}
+
+function weightedCoverage(requirements: JobRequirement[]) {
+  if (!requirements.length) return null;
+  const weights = requirements.map(requirement => requirement.importance === "essential" ? 2 : 1);
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const covered = requirements.reduce((sum, requirement, index) => sum + (requirement.present ? weights[index] : 0), 0);
+  return Math.round((covered / total) * 100);
+}
+
+export function assessResume(resume: Resume, analysis: Analysis) {
+  const source = normalize(resumeToText(resume));
+  const requirements = analysis.requirements.map(requirement => {
+    const evidence = normalize(requirement.evidence);
+    const present = requirement.present && evidence.length >= 3 && ` ${source} `.includes(` ${evidence} `);
+    return {
+      ...requirement,
+      present,
+      evidence: present ? requirement.evidence : "",
+    };
+  });
+  const requirementFit = weightedCoverage(requirements) ?? 0;
+  const skillsMatch = weightedCoverage(requirements.filter(item => item.category === "skill")) ?? requirementFit;
+  const experienceMatch = weightedCoverage(requirements.filter(item => item.category === "experience")) ?? requirementFit;
+  const bulletCount = resume.experience.reduce((count, item) => count + item.bullets.length, 0);
+  const summaryWords = resume.summary.trim().split(/\s+/).filter(Boolean).length;
+  const qualitySignals = [
+    resume.experience.length > 0 ? 100 : 20,
+    resume.skills.length >= 5 ? 100 : resume.skills.length > 0 ? 70 : 25,
+    bulletCount >= 3 && bulletCount <= 10 ? 100 : bulletCount > 0 ? 70 : 20,
+    summaryWords >= 25 && summaryWords <= 80 ? 100 : summaryWords > 0 ? 70 : 30,
+  ];
+  const resumeQuality = Math.round(qualitySignals.reduce((sum, value) => sum + value, 0) / qualitySignals.length);
+  const score = Math.round(requirementFit * 0.6 + skillsMatch * 0.18 + experienceMatch * 0.18 + resumeQuality * 0.04);
+  const formattingWarnings = [
+    resume.experience.length === 0 ? "No experience section was detected." : "",
+    resume.skills.length < 3 ? "Add a focused skills section." : "",
+    bulletCount > 10 ? "Prioritize the most relevant experience to fit a one-page resume." : "",
+    summaryWords > 80 ? "Shorten the summary to keep the resume focused." : "",
+  ].filter(Boolean);
+
+  return {
+    score,
+    breakdown: { requirementFit, skillsMatch, experienceMatch, resumeQuality },
+    requirements,
+    formattingWarnings: [...new Set([...formattingWarnings, ...analysis.formattingWarnings])],
+    weakBullets: analysis.weakBullets,
+    relevanceNotes: analysis.relevanceNotes,
+  };
 }
