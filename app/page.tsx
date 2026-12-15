@@ -224,12 +224,12 @@ export default function Home() {
           <h2>Job requirement coverage</h2>
           <p className="muted">Only requirements with verifiable resume evidence count as matched.</p>
           <table className="table">
-            <thead><tr><th>Requirement</th><th>Priority</th><th>Status</th><th>Resume evidence</th></tr></thead>
+            <thead><tr><th scope="col">Requirement</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Resume evidence</th></tr></thead>
             <tbody>{activeResult.requirements.map((requirement, index) => <tr key={`${requirement.requirement}-${index}`}>
-              <td>{requirement.requirement}<small className="requirement-category">{requirement.category}</small></td>
-              <td>{requirement.importance}</td>
-              <td><span className={`pill ${requirement.present ? "yes" : "no"}`}>{requirement.present ? "Matched" : "Gap"}</span></td>
-              <td>{requirement.present ? requirement.evidence : "No direct evidence found."}</td>
+              <td data-label="Requirement">{requirement.requirement}<small className="requirement-category">{requirement.category}</small></td>
+              <td data-label="Priority">{requirement.importance}</td>
+              <td data-label="Status"><span className={`pill ${requirement.present ? "yes" : "no"}`}>{requirement.present ? "Matched" : "Gap"}</span></td>
+              <td data-label="Resume evidence">{requirement.present ? requirement.evidence : "No direct evidence found."}</td>
             </tr>)}</tbody>
           </table>
         </div>

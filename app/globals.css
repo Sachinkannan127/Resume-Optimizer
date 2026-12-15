@@ -265,3 +265,69 @@ label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
 :root[data-theme="dark"] .trust-panel { border-color: #47345f; background: linear-gradient(122deg, #241a34 0%, #302141 56%, #392750 100%); }
 @media (max-width: 800px) { .steps-grid { grid-template-columns: 1fr; } .step-card { min-height: auto; } .trust-panel { grid-template-columns: 1fr; gap: 18px; } }
 @media (max-width: 520px) { .landing-details { margin: 54px 0 36px; } .step-card { padding: 21px; } .trust-panel { margin: 36px 0 28px; padding: 24px; border-radius: 22px; } }
+
+@media (max-width: 800px) {
+  .workspace-layout { gap: 16px; }
+  .dashboard { gap: 16px; }
+  .dashboard > .card { min-width: 0; }
+  .tailored-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+}
+
+@media (max-width: 520px) {
+  .shell { padding: 12px 14px 36px; }
+  .hero-header, .app-shell .topbar { min-width: 0; gap: 8px; padding: 9px 10px; border-radius: 14px; }
+  .hero-header > .brand { min-width: 0; flex-shrink: 1; }
+  .hero-nav { flex: 0 0 auto; gap: 6px; }
+  .logo-mark { width: 32px; height: 32px; }
+  .logo-word { font-size: 21px; }
+  .nav-cta { min-height: 44px; padding: 9px 8px; font-size: 12px; white-space: nowrap; }
+  .landing { gap: 8px; margin: 16px 0; padding: 18px; border-radius: 20px; }
+  .landing-copy h1 { font-size: clamp(36px, 10.5vw, 46px); }
+  .landing-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 20px 0; }
+  .landing-actions .button { width: 100%; min-height: 48px; }
+  .trust-row { display: grid; gap: 8px; margin-top: 22px; font-size: 12px; }
+  .landing-visual { min-height: 300px; }
+  .score-preview { padding: 22px; }
+  .preview-top { margin-bottom: 30px; }
+  .float-one { top: 20px; }
+  .float-two { bottom: 20px; }
+  .workspace-intro { padding: 20px; border-radius: 18px; }
+  .workspace-intro h2 { font-size: clamp(26px, 8vw, 34px); }
+  .workflow-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .workflow-steps span { justify-content: center; gap: 4px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 11px; }
+  .workflow-steps span::after { display: none; }
+  .workflow-steps span.active { background: var(--surface-soft); }
+  .workspace-card { padding: 16px; }
+  .workspace-card .drop { padding: 12px; }
+  .workspace-card .drop input { max-width: 100%; padding: 8px; font-size: 12px; }
+  .workspace-card .form-grid { gap: 16px; }
+  .workspace-card textarea { min-height: 200px; }
+  .dashboard { gap: 14px; }
+  .dashboard > .card, .dashboard .two-col > .card { padding: 18px; }
+  .dashboard-head .row { gap: 10px; }
+  .dashboard-head .button { min-height: 48px; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .metric { min-width: 0; padding: 12px; }
+  .metric .muted { font-size: 12px; }
+  .metric b { font-size: 20px; }
+  .tailored-header { display: grid; gap: 16px; }
+  .tailored-header .button { width: 100%; min-height: 48px; }
+  .preview-text { max-height: none; padding: 13px; font-size: 12px; overflow-wrap: anywhere; }
+  .table { border-collapse: separate; border-spacing: 0; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; margin: 0 0 10px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .table td { min-width: 0; padding: 8px 5px; border: 0; overflow-wrap: anywhere; }
+  .table td::before { display: block; margin-bottom: 4px; color: var(--muted); content: attr(data-label); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .table td:first-child, .table td:last-child { grid-column: 1 / -1; }
+  .table .requirement-category { display: block; margin-top: 3px; color: var(--muted); }
+}
+
+@media (max-width: 360px) {
+  .shell { padding-right: 12px; padding-left: 12px; }
+  .hero-header, .app-shell .topbar { gap: 5px; padding-right: 8px; padding-left: 8px; }
+  .hero-nav { gap: 4px; }
+  .logo-mark { width: 28px; height: 28px; }
+  .logo-word { font-size: 19px; }
+  .nav-cta { padding-right: 6px; padding-left: 6px; }
+}
