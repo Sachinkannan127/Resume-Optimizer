@@ -1,4 +1,4 @@
-import { AnalysisSchema, ResumeOptimizationSchema, ResumeSchema, type Resume } from "./schemas";
+import { AnalysisSchema, ResumeOptimizationSchema, ResumeSchema, type JobRequirement, type Resume } from "./schemas";
 
 const endpoint = "https://api.groq.com/openai/v1/chat/completions";
 type JsonSchema<T> = {
@@ -88,9 +88,12 @@ ${sourceResume ? "Compare the tailored resume to the original resume. List every
   return jsonCall(system, prompt, AnalysisSchema, 1400);
 }
 
-export async function optimizeResume(resume: Resume, jobText: string, unsupportedClaims: string[] = []) {
-  const prompt = `RESUME:\n${JSON.stringify(resume)}\nJOB:\n${jobText}`;
-  const system = `Return one complete resume JSON object with contact, summary, experience, education, skills, projects, and certifications. Act as a senior resume writer and make actual edits, not a list of suggestions. Rewrite the summary to focus on the target role using only proven facts, refine relevant bullets, and reorder skills and experience by job relevance. Do not copy the existing summary verbatim unless it is already specifically tailored to this job. Do not upgrade the user's previous job titles or seniority to match the target role. Do not add generic claims such as "user-centered", "strategic", "high-impact", or "driving" unless the original resume clearly supports them.
+export async function optimizeResume(resume: Resume, jobText: string, unsupportedClaims: string[] = [], jobRequirements: JobRequirement[] = []) {
+  const requirementChecklist = jobRequirements.map(item =>
+    `- ${item.importance} ${item.category}: ${item.requirement} (${item.present ? "supported by the resume" : "not supported by the resume"})`,
+  ).join("\n");
+  const prompt = `JOB DESCRIPTION:\n${jobText}\n${requirementChecklist ? `ANALYZED JOB REQUIREMENTS:\n${requirementChecklist}\n` : ""}SOURCE RESUME:\n${JSON.stringify(resume)}`;
+  const system = `Return one complete resume JSON object with contact, summary, experience, education, skills, projects, and certifications. Act as a senior resume writer and make a genuinely job-specific rewrite, not a generic cleanup or a list of suggestions. Rewrite the summary and relevant experience and project bullets to foreground source-supported evidence for the job. Prioritize essential requirements, then preferred ones; surface a requirement only when the resume supports it. Use the job description's terminology naturally where it accurately describes the source facts, and reorder skills, experience, and projects by relevance. Do not copy the existing summary verbatim unless it is already specifically tailored to this job. Do not upgrade the user's previous job titles or seniority to match the target role. Do not add generic claims such as "user-centered", "strategic", "high-impact", or "driving" unless the original resume clearly supports them.
 Keep the resume concise enough for one US Letter page: no more than 5 experience entries, 3 bullets per entry, 10 bullets total, 18 skills, 3 education entries, 2 projects, and 4 certifications. Keep the summary under 60 words and the complete text under 3,800 characters.
 Preserve the user's name, contact details, employers, titles, dates, degrees, certifications, skills, responsibilities, and metrics unless correcting obvious formatting. You may shorten or reorder content, but must not invent facts, metrics, tools, credentials, or outcomes. Use job-description wording only where it accurately describes source facts. Prioritize job-relevant material; omit only the least relevant details when needed to fit one page. Never use placeholders or output advice in place of edited resume content.
 ${unsupportedClaims.length ? `A fact check rejected these claims in a previous draft: ${unsupportedClaims.join("; ")}. Remove or rewrite them so every statement is supported by the source resume.` : ""}`;

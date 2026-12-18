@@ -185,7 +185,7 @@ transition:background-color .28s cubic-bezier(.4,0,.2,1),box-shadow .28s cubic-b
 .ct-fx{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s cubic-bezier(.22,1,.36,1)}
 .ct-btn.is-gl .ct-fx{opacity:1}
 .ct-btn .ct-av{width:calc(var(--h) - 16px);height:calc(var(--h) - 16px);border:calc(var(--h) * .035) solid #54278f;box-shadow:0 1px 3px #1416282e}
-.ct-btn .ct-lab{font:600 round(calc(var(--h) * .27),1px)/1.25 var(--font-poppins),ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em;color:#2a2040}
+.ct-btn .ct-lab{font:600 round(calc(var(--h) * .27),1px)/1.25 var(--font-manrope),ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em;color:#2a2040}
 .ct-btn .ct-sub{font:400 min(16px,round(calc(var(--h) * .18),1px))/1.25 ui-monospace,SFMono-Regular,Consolas,monospace;color:#554670}
 @property --a{syntax:"<color>";inherits:true;initial-value:#c7f229}
 @property --b{syntax:"<color>";inherits:true;initial-value:#a9d91b}

@@ -1,14 +1,31 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ResumeSchema, type Resume } from "@/lib/schemas";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { ShaderAnimation } from "@/components/ui/shader-animation";
 import { ClosingTiles } from "@/components/ui/closing-tiles-sphere";
 type Requirement = { requirement: string; category: "skill" | "experience" | "education" | "other"; importance: "essential" | "preferred"; present: boolean; evidence: string };
 type Result = { resume: Resume; score: number; breakdown: Record<string, number>; requirements: Requirement[]; formattingWarnings: string[]; weakBullets: { bullet: string; reason: string; suggestion: string }[]; relevanceNotes: string[] };
+type HeroDemoCard = { label: string; headline: string; detail: string; value?: string; suffix?: string; tags?: string[]; tone?: "lime" | "violet" };
 const sample = `Maya Patel\nmaya.patel@email.com | San Francisco, CA\n\nProduct designer with 5+ years of experience creating useful digital products for growing teams.\n\nEXPERIENCE\nProduct Designer | Northstar Labs | 2021-Present\n- Led end-to-end design for a B2B workflow product used by operations teams.\n- Partnered with product and engineering to ship a redesigned onboarding experience.\n\nSKILLS\nFigma, user research, prototyping, design systems`;
 const sampleJob = `Senior Product Designer\nLead end-to-end product design for a B2B platform. Partner with product and engineering, conduct user research, create prototypes, and contribute to design systems.`;
+const heroCardColumns: HeroDemoCard[][] = [
+  [
+    { label: "ATS MATCH", value: "86", suffix: "/100", headline: "Strong role alignment", detail: "Relevant experience is easy to spot.", tone: "lime" },
+    { label: "KEYWORD COVERAGE", headline: "12 skills matched", detail: "Bring the right expertise forward.", tags: ["Figma", "Research", "Systems"] },
+    { label: "RESUME QUALITY", headline: "Clear and focused", detail: "Keep your story readable and ATS-friendly." },
+  ],
+  [
+    { label: "ROLE FIT", value: "5+", suffix: "years", headline: "Experience that connects", detail: "Make the most relevant work stand out.", tone: "violet" },
+    { label: "TARGETED EDIT", headline: "Make impact clear", detail: "Sharpen your wording without changing the facts." },
+    { label: "EXPORT READY", headline: "ATS-safe formats", detail: "Review your tailored resume before PDF or DOCX export." },
+  ],
+  [
+    { label: "YOUR STORY", headline: "Still yours", detail: "Suggestions stay grounded in the resume you provide.", tone: "violet" },
+    { label: "CORE STRENGTHS", headline: "Design + research", detail: "Surface the skills that matter for this role.", tags: ["Product", "Research", "UX"] },
+    { label: "FINAL REVIEW", headline: "You decide", detail: "Approve every change before you export." },
+  ],
+];
 function formatResumePreview(resume: Resume) {
   const sections = [
     resume.summary && `SUMMARY\n${resume.summary}`,
@@ -22,7 +39,29 @@ function formatResumePreview(resume: Resume) {
   return [resume.contact.name || "Resume", contact, "", ...sections].filter(Boolean).join("\n\n");
 }
 export default function Home() {
-  const [showWorkspace, setShowWorkspace] = useState(false), [resumeText, setResumeText] = useState(""), [jobText, setJobText] = useState(""), [result, setResult] = useState<Result | null>(null), [tailored, setTailored] = useState<Result | null>(null), [improvements, setImprovements] = useState<string[]>([]), [useTailored, setUseTailored] = useState(false), [loading, setLoading] = useState(""), [error, setError] = useState("");
+  const [showWorkspace, setShowWorkspace] = useState(false), [showResults, setShowResults] = useState(false), [resumeText, setResumeText] = useState(""), [jobText, setJobText] = useState(""), [result, setResult] = useState<Result | null>(null), [tailored, setTailored] = useState<Result | null>(null), [improvements, setImprovements] = useState<string[]>([]), [useTailored, setUseTailored] = useState(false), [loading, setLoading] = useState(""), [openingWorkspace, setOpeningWorkspace] = useState(false), [error, setError] = useState("");
+  const workspaceTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (workspaceTimer.current !== null) window.clearTimeout(workspaceTimer.current);
+  }, []);
+  function openWorkspace(withSample = false) {
+    if (workspaceTimer.current !== null) return;
+    if (withSample) {
+      setResumeText(sample);
+      setJobText(sampleJob);
+    }
+    setOpeningWorkspace(true);
+    workspaceTimer.current = window.setTimeout(() => {
+      workspaceTimer.current = null;
+      setShowWorkspace(true);
+      setOpeningWorkspace(false);
+    }, 3000);
+  }
+  function goBack() {
+    setError("");
+    if (showResults) setShowResults(false);
+    else setShowWorkspace(false);
+  }
   async function analyze() {
     setError(""); setLoading("Analyzing");
     try {
@@ -30,6 +69,7 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       setResult({ ...data, resume: ResumeSchema.parse(data.resume) });
+      setShowResults(true);
       setTailored(null); setImprovements([]); setUseTailored(false);
     } catch (e) { setError(e instanceof Error ? e.message : "Analysis failed."); }
     finally { setLoading(""); }
@@ -38,7 +78,7 @@ export default function Home() {
     if (!result) return;
     setError(""); setLoading("Optimizing");
     try {
-      const r = await fetch("/api/optimize", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ resume: result.resume, jobText }) });
+      const r = await fetch("/api/optimize", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ resume: result.resume, jobText, requirements: result.requirements }) });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error);
       const candidate = { ...data, resume: ResumeSchema.parse(data.resume) } as Result & { improvements: string[] };
@@ -94,24 +134,36 @@ export default function Home() {
       setLoading("");
     }
   }
-  const isLanding = !showWorkspace && !result;
+  const isLanding = !showWorkspace && !showResults;
   const activeResult = useTailored && tailored ? tailored : result;
-  return <main className={`shell ${isLanding ? "landing-shell" : "app-shell"}`}>
+  return <main className={`shell ${isLanding ? "landing-shell" : "app-shell"}`} aria-busy={openingWorkspace || loading === "Analyzing"}>
     <div className="background-orbit orbit-one" aria-hidden="true" />
     <div className="background-orbit orbit-two" aria-hidden="true" />
     <div className="background-glow glow-one" aria-hidden="true" />
     <div className="background-glow glow-two" aria-hidden="true" />
-    {isLanding ? <header className="hero-header"><a className="brand" href="/" onClick={event => { event.preventDefault(); setShowWorkspace(false); setResult(null); }}><Logo /></a><nav className="hero-nav" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#trust">Why ResumeLift</a><ThemeToggle /><button className="button secondary nav-cta" onClick={() => setShowWorkspace(true)}>Get started</button></nav></header> : <header className="topbar"><a className="brand" href="/" onClick={event => { event.preventDefault(); setShowWorkspace(false); setResult(null); }}><Logo /></a><span className="muted">Private, grounded resume optimization</span><ThemeToggle /></header>}
-    {!showWorkspace && !result && <>
+    {openingWorkspace && <div className="workspace-loading-indicator" role="status" aria-live="polite" aria-label="Preparing your workspace"><span aria-hidden="true" /></div>}
+    {loading === "Analyzing" && <div className="ai-analysis-overlay" role="status" aria-live="polite" aria-atomic="true">
+      <div className="ai-analysis-card">
+        <div className="ai-analysis-visual" aria-hidden="true">
+          <div className="ai-analysis-document"><i /><i /><i /><span className="ai-analysis-scan-line" /></div>
+          <span className="ai-analysis-sparkle">✦</span>
+        </div>
+        <h2>AI is analyzing your resume</h2>
+        <p>Checking ATS alignment and matching your experience to the role.</p>
+        <div className="ai-analysis-progress" aria-hidden="true"><span /></div>
+        <p className="ai-analysis-note">This can take a few moments.</p>
+      </div>
+    </div>}
+    {isLanding ? <header className="hero-header"><a className="brand" href="/" onClick={event => { event.preventDefault(); setShowWorkspace(false); setShowResults(false); setResult(null); }}><Logo /></a><nav className="hero-nav" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#trust">Why ResumeLift</a><ThemeToggle /><button className="button secondary nav-cta" disabled={openingWorkspace} onClick={() => openWorkspace()}>Get started</button></nav></header> : <header className="topbar"><div className="topbar-leading"><button className="back-button" type="button" aria-label="Go back" disabled={!!loading} onClick={goBack}><span aria-hidden="true">←</span><span>Back</span></button><a className="brand" href="/" onClick={event => { event.preventDefault(); setShowWorkspace(false); setShowResults(false); setResult(null); }}><Logo /></a></div><span className="muted">Private, grounded resume optimization</span><ThemeToggle /></header>}
+    {isLanding && <>
     <section className="landing">
-      <ShaderAnimation />
       <div className="landing-copy">
         <p className="eyebrow">SMARTER RESUMES. STRONGER APPLICATIONS.</p>
-        <h1>Turn your resume into your next opportunity.</h1>
+        <h1>Turn your resume into <span className="hero-title-accent">your next opportunity.</span></h1>
         <p className="lede">ResumeLift checks your ATS match, finds the gaps, and tailors your resume to the role without inventing your experience.</p>
         <div className="row landing-actions">
-          <button className="button primary" onClick={() => setShowWorkspace(true)}>Optimize my resume <span>→</span></button>
-          <button className="button secondary" onClick={() => { setResumeText(sample); setJobText(sampleJob); setShowWorkspace(true); }}>Explore with sample</button>
+          <button className="button primary" disabled={openingWorkspace} onClick={() => openWorkspace()}>Optimize my resume <span>→</span></button>
+          <button className="button secondary" disabled={openingWorkspace} onClick={() => openWorkspace(true)}>Explore with sample</button>
         </div>
         <div className="trust-row">
           <span>✓ Grounded AI suggestions</span>
@@ -119,16 +171,28 @@ export default function Home() {
           <span>✓ Your voice preserved</span>
         </div>
       </div>
-      <div className="landing-visual">
-        <div className="card score-preview">
-          <div className="preview-top"><Logo compact /><span className="pill yes">Ready to tailor</span></div>
-          <p className="eyebrow">ATS MATCH SCORE</p>
-          <div className="visual-score">86<small>/100</small></div>
-          <div className="visual-bar"><i /></div>
-          <div className="visual-lines"><span /><span /><span className="short" /></div>
+      <div className="landing-visual" aria-hidden="true">
+        <div className="scrolling-card-columns">
+          {heroCardColumns.map((cards, columnIndex) => (
+            <div className="scrolling-card-column" key={columnIndex}>
+              <div className="scrolling-card-track">
+                {[0, 1].map(loopIndex => (
+                  <div className="scrolling-card-set" key={loopIndex}>
+                    {cards.map(card => (
+                      <article className={`scrolling-card${card.tone ? ` ${card.tone}` : ""}`} key={card.label}>
+                        <p className="scrolling-card-label">{card.label}</p>
+                        {card.value && <div className="scrolling-card-value">{card.value}<small>{card.suffix}</small></div>}
+                        <h3>{card.headline}</h3>
+                        <p className="scrolling-card-detail">{card.detail}</p>
+                        {card.tags && <div className="scrolling-card-tags">{card.tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
+                      </article>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="floating-card float-one"><b>+18%</b><span>Match improvement</span></div>
-        <div className="floating-card float-two"><b>12</b><span>Keywords matched</span></div>
       </div>
     </section>
     <section className="landing-details" id="how-it-works" aria-labelledby="how-it-works-title">
@@ -172,7 +236,7 @@ export default function Home() {
       ctaLabel="Optimize my resume"
       ctaSub="Start a grounded ATS scan"
       href="#"
-      onCtaClick={() => setShowWorkspace(true)}
+      onCtaClick={() => openWorkspace()}
       avatar={<span className="closing-avatar-mark">R</span>}
       rows={8}
       height="min(760px, 90svh)"
@@ -185,9 +249,9 @@ export default function Home() {
       <p className="footer-note">2026 ResumeLift</p>
     </footer>
     </>}
-    {showWorkspace && !result &&
+    {showWorkspace && !showResults &&
     <div className="workspace-layout"><section className="workspace-intro"><p className="eyebrow">RESUME OPTIMIZER</p><h2>Start your personalized scan</h2><p className="muted">Upload your resume or paste the text, then add the target job description.</p><div className="workflow-steps"><span className="active">1 <b>Scan</b></span><span>2 <b>Review</b></span><span>3 <b>Export</b></span></div></section><section className="card workspace-card"><div className="drop"><input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></div><div className="form-grid"><div><label htmlFor="resume">Resume text</label><textarea id="resume" value={resumeText} onChange={e => setResumeText(e.target.value)} placeholder="Paste your resume..." /></div><div><label htmlFor="job">Job description</label><textarea id="job" value={jobText} onChange={e => setJobText(e.target.value)} placeholder="Paste the job description..." /></div><button className="button primary" disabled={!!loading} onClick={analyze}>{loading || "Run ATS scan"}</button></div></section>{error && <p className="error">{error}</p>}</div>}
-    {result && activeResult && <section className="dashboard">
+    {showResults && result && activeResult && <section className="dashboard">
       <div className="dashboard-head">
         <div>
           <p className="eyebrow">RESUME / JOB MATCH</p>
@@ -241,7 +305,7 @@ export default function Home() {
           {activeResult.relevanceNotes.map(note => <p className="muted" key={note}>{note}</p>)}
         </div>
       </div>
-      <button className="button secondary" onClick={() => { setResult(null); setTailored(null); setImprovements([]); setUseTailored(false); }}>Start another scan</button>
+      <button className="button secondary" onClick={() => { setResult(null); setShowResults(false); setTailored(null); setImprovements([]); setUseTailored(false); }}>Start another scan</button>
     </section>}
   </main>;
 }
